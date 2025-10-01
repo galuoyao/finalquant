@@ -1,0 +1,17 @@
+"""
+执行处理器的抽象基类
+"""
+
+from abc import ABC, abstractmethod
+
+class ExecutionHandler(ABC):
+    """
+    ExecutionHandler 是一个抽象基类，提供所有后续执行处理类的接口。
+    """
+
+    @abstractmethod
+    def execute_order(self, event):
+        """
+        接收一个 OrderEvent 并执行它
+        """
+        raise NotImplementedError("Should implement execute_order()")
