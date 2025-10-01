@@ -2,8 +2,11 @@
 早盘突破策略
 """
 
+import datetime
+
 from ..base import Strategy
 from ...events import SignalEvent
+
 
 class BreakoutStrategy(Strategy):
     """
@@ -13,19 +16,46 @@ class BreakoutStrategy(Strategy):
         self.bars = bars
         self.events = events
         self.symbol_list = self.bars.symbol_list
-        # 可以在这里添加更多参数
+        self.params = {
+            'morning_start': datetime.time(9, 0),
+            'morning_end': datetime.time(10, 0),
+        }
+        self.morning_high = {s: None for s in self.symbol_list}
+        self.morning_low = {s: None for s in self.symbol_list}
+        self.bought = {s: False for s in self.symbol_list}
+        self.sold = {s: False for s in self.symbol_list}
 
     def calculate_signals(self, event):
         """
         计算交易信号
         """
         if event.type == 'MARKET':
-            for s in self.symbol_list:
-                bars = self.bars.get_latest_bars(s, N=100) # 获取足够的数据
-                if len(bars) > 0:
-                    # 在这里实现早盘突破逻辑
-                    # 1. 判断是否在交易时间段
-                    # 2. 计算早盘高低点
-                    # 3. 判断是否突破
-                    # 4. 发送信号
-                    pass
+            s = event.data[0]
+            latest_bar = event.data
+            current_time = latest_bar[1].time()
+
+            # 记录早盘高低点
+            if self.params['morning_start'] <= current_time < self.params['morning_end']:
+                print(f"[{latest_bar[1]}] Recording morning session: High={latest_bar[3]}, Low={latest_bar[4]}")
+                if self.morning_high[s] is None or latest_bar[3] > self.morning_high[s]:
+                    self.morning_high[s] = latest_bar[3]
+                if self.morning_low[s] is None or latest_bar[4] < self.morning_low[s]:
+                    self.morning_low[s] = latest_bar[4]
+                print(f"[{latest_bar[1]}] Updated Morning High={self.morning_high[s]}, Morning Low={self.morning_low[s]}")
+
+            # 判断突破
+            if current_time >= self.params['morning_end']:
+                print(f"[{latest_bar[1]}] Breakout check: Close={latest_bar[5]}, Morning High={self.morning_high[s]}, Morning Low={self.morning_low[s]}")
+                if self.morning_high[s] is not None and not self.bought[s] and latest_bar[5] > self.morning_high[s]:
+                    # 生成买入信号
+                    print(f"[{latest_bar[1]}] LONG SIGNAL: Close ({latest_bar[5]}) > Morning High ({self.morning_high[s]})")
+                    signal = SignalEvent(s, latest_bar[1], 'LONG', 1.0)
+                    self.events.put(signal)
+                    self.bought[s] = True
+
+                if self.morning_low[s] is not None and not self.sold[s] and latest_bar[5] < self.morning_low[s]:
+                    # 生成卖出信号
+                    print(f"[{latest_bar[1]}] SHORT SIGNAL: Close ({latest_bar[5]}) < Morning Low ({self.morning_low[s]})")
+                    signal = SignalEvent(s, latest_bar[1], 'SHORT', 1.0)
+                    self.events.put(signal)
+                    self.sold[s] = True

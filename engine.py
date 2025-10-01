@@ -2,7 +2,7 @@
 事件驱动引擎
 """
 
-from queue import Queue
+from queue import Queue, Empty
 from threading import Thread
 
 class EventEngine:
@@ -20,6 +20,7 @@ class EventEngine:
         while self._active:
             try:
                 event = self._queue.get(block=True, timeout=1)
+                print(f"[EventEngine] Got event: {event.type}")
                 self._process(event)
             except Empty:
                 pass
@@ -28,7 +29,10 @@ class EventEngine:
         """处理事件"""
         if event.type in self._handlers:
             for handler in self._handlers[event.type]:
+                print(f"[EventEngine] Calling handler for {event.type}: {handler.__name__}")
                 handler(event)
+        else:
+            print(f"[EventEngine] No handler for {event.type}")
 
     def start(self):
         """启动引擎"""

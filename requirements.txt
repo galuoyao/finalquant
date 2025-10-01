@@ -1,0 +1,6 @@
+pandas
+numpy
+matplotlib
+tqsdk
+elegantrl
+gym

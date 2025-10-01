@@ -10,10 +10,11 @@ class Event:
 
 class MarketEvent(Event):
     """
-    处理市场数据的更新
+    市场事件，由DataHandler产生
     """
-    def __init__(self):
+    def __init__(self, data):
         self.type = 'MARKET'
+        self.data = data
 
 class SignalEvent(Event):
     """
