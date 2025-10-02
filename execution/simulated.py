@@ -2,8 +2,8 @@
 模拟执行处理器
 """
 
-from .base import ExecutionHandler
-from ..events import FillEvent
+from execution.base import ExecutionHandler
+from events import FillEvent
 
 
 class SimulatedExecutionHandler(ExecutionHandler):

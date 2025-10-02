@@ -4,8 +4,8 @@
 
 import datetime
 
-from ..base import Strategy
-from ...events import SignalEvent
+from strategy.base import Strategy
+from events import SignalEvent
 
 
 class BreakoutStrategy(Strategy):
@@ -32,6 +32,7 @@ class BreakoutStrategy(Strategy):
         if event.type == 'MARKET':
             s = event.data[0]
             latest_bar = event.data
+            # latest_bar[1] 现在是datetime索引
             current_time = latest_bar[1].time()
 
             # 记录早盘高低点

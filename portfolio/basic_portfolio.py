@@ -6,8 +6,8 @@ import datetime
 import numpy as np
 import pandas as pd
 
-from .base import Portfolio
-from ..events import OrderEvent
+from portfolio.base import Portfolio
+from events import OrderEvent
 
 
 class BasicPortfolio(Portfolio):
@@ -70,10 +70,10 @@ class BasicPortfolio(Portfolio):
 
     def update_signal(self, event):
         if event.type == 'SIGNAL':
-            print(f"[{event.time}] Received SIGNAL: {event.symbol} {event.signal_type}")
+            print(f"[{event.datetime}] Received SIGNAL: {event.symbol} {event.signal_type}")
             order_event = self.generate_order(event)
             if order_event:
-                print(f"[{event.time}] Generated ORDER: {order_event.symbol} {order_event.direction} {order_event.quantity}")
+                print(f"[{event.datetime}] Generated ORDER: {order_event.symbol} {order_event.direction} {order_event.quantity}")
                 self.events.put(order_event)
 
     def generate_order(self, signal):
@@ -108,7 +108,7 @@ class BasicPortfolio(Portfolio):
             fill_dir = -1
 
         self.current_holdings[fill.symbol] += fill_dir * fill.quantity
-        self.current_holdings['cash'] -= (fill_dir * fill.price * fill.quantity)
+        self.current_holdings['cash'] -= (fill_dir * fill.fill_cost * fill.quantity)
         self.current_holdings['commission'] += fill.commission
 
     def create_equity_curve_dataframe(self):

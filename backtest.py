@@ -5,11 +5,11 @@ import datetime
 import time
 import queue
 
-from .data.tq_data import TqDataHandler
-from .engine import EventEngine
-from .execution.simulated import SimulatedExecutionHandler
-from .portfolio.basic_portfolio import BasicPortfolio
-from .strategy.rule_based.breakout import BreakoutStrategy
+from data.tq_data import TqDataHandler
+from engine import EventEngine
+from execution.simulated import SimulatedExecutionHandler
+from portfolio.basic_portfolio import BasicPortfolio
+from strategy.rule_based.breakout import BreakoutStrategy
 
 
 def main():
@@ -24,7 +24,7 @@ def main():
     heartbeat = 0.0
 
     # 初始化数据处理器
-    bars = TqDataHandler(event_engine, symbol_list, csv_dir='.')
+    bars = TqDataHandler(event_engine, symbol_list, csv_dir='..')
 
     # 初始化策略
     strategy = BreakoutStrategy(bars, event_engine)
@@ -42,10 +42,7 @@ def main():
     event_engine.register('ORDER', broker.execute_order)
     event_engine.register('FILL', portfolio.update_fill)
 
-    # 启动事件引擎
-    event_engine.start()
-
-    # 主事件循环
+    # 主事件循环 - 同步处理
     while True:
         # 更新K线
         if bars.continue_backtest:
@@ -53,11 +50,16 @@ def main():
         else:
             break
 
+        # 处理所有待处理的事件
+        while not event_engine._queue.empty():
+            try:
+                event = event_engine._queue.get(block=False)
+                event_engine._process(event)
+            except queue.Empty:
+                break
+
         # 1秒心跳
         time.sleep(heartbeat)
-
-    # 停止事件引擎
-    event_engine.stop()
 
     # 回测结束，输出绩效
     portfolio.create_equity_curve_dataframe()

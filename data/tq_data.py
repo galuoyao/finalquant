@@ -5,8 +5,8 @@
 import os
 import pandas as pd
 
-from .base import DataHandler
-from ..events import MarketEvent
+from data.base import DataHandler
+from events import MarketEvent
 
 
 class TqDataHandler(DataHandler):
@@ -45,7 +45,7 @@ class TqDataHandler(DataHandler):
                 index=comb_index, method='pad'
             )
             self.symbol_data[s]["returns"] = self.symbol_data[s]["close"].pct_change().fillna(0)
-            self.symbol_data[s] = self.symbol_data[s].reset_index()
+            # 不要reset_index，保持datetime作为索引
 
     def get_latest_bars(self, symbol, N=1):
         try:
@@ -69,7 +69,7 @@ class TqDataHandler(DataHandler):
         for s in self.symbol_list:
             try:
                 index, row = next(self.symbol_data_iter[s])
-                bar = (s, row['datetime'], row['open'], row['high'], row['low'], row['close'], row['volume'])
+                bar = (s, index, row['open'], row['high'], row['low'], row['close'], row['volume'])
             except StopIteration:
                 self.continue_backtest = False
             else:
