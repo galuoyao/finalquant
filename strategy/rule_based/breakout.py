@@ -12,18 +12,36 @@ class BreakoutStrategy(Strategy):
     """
     早盘突破策略
     """
-    def __init__(self, bars, events):
+    def __init__(self, bars, events, params=None):
         self.bars = bars
         self.events = events
         self.symbol_list = self.bars.symbol_list
-        self.params = {
+        
+        # 默认参数
+        default_params = {
             'morning_start': datetime.time(9, 0),
             'morning_end': datetime.time(10, 0),
+            'no_trade_minutes': 30,
+            'stop_loss': 5.0,
+            'trailing_stop': 5.0,
+            'position_size': 1,
         }
+        
+        # 合并用户参数
+        if params:
+            default_params.update(params)
+        self.params = default_params
+        
+        # 策略状态
         self.morning_high = {s: None for s in self.symbol_list}
         self.morning_low = {s: None for s in self.symbol_list}
         self.bought = {s: False for s in self.symbol_list}
         self.sold = {s: False for s in self.symbol_list}
+        
+        # 持仓信息（用于止损）
+        self.positions = {s: 0 for s in self.symbol_list}
+        self.entry_prices = {s: None for s in self.symbol_list}
+        self.highest_profit = {s: 0.0 for s in self.symbol_list}
 
     def calculate_signals(self, event):
         """
