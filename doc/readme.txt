@@ -1,12 +1,11 @@
-trae 这个项目是有AI 生成的，相关文档在doc下面，它是基于ElegantRL与tqsdk-python 开发的通用可扩展框架，相关文档在trae/doc目录下
+finalquant 这个项目是有AI 生成的，相关文档在doc下面，它是基于ElegantRL与tqsdk-python 开发的通用可扩展框架，相关文档在finalquant/doc目录下
 
 其中实现了一个叫早盘突破的策略
 用于CZCE.SA601，只运行在早盘，开盘30分钟不交易，后续根据早盘的高点与低点，做突破，比如向高点突破时设置高点进行挂单，只挂一手，设置移动止损，即利润回撤5元平仓。开仓止损位是5元。
 
 
 
-
-trae/
+finalquant/
 - __init__.py
 - events.py : 定义所有事件类型 (MarketEvent, SignalEvent, etc.)
 - engine.py : 包含事件引擎 (EventEngine)

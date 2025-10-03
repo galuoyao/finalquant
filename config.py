@@ -12,7 +12,7 @@ class BacktestConfig:
     """回测配置类"""
     
     # 交易合约列表
-    SYMBOLS = ["CZCE.SA601"]  # 可以配置多个合约
+    SYMBOLS = ["CZCE.SA2509"]  # 可以配置多个合约 (SA2509 = 2025年9月纯碱合约)
     
     # 回测日期范围
     START_DATE = datetime.datetime(2025, 9, 30, 9, 0, 0)  # 开始日期时间
@@ -59,9 +59,9 @@ class PresetConfigs:
         'END_DATE': datetime.datetime(2025, 9, 30, 15, 0, 0),
     }
     
-    # 豆粕配置
+    # 豆粕配置  
     SA_CONFIG = {
-        'SYMBOLS': ["CZCE.SA601"],
+        'SYMBOLS': ["CZCE.SA2509"],  # 2025年9月纯碱合约
         'START_DATE': datetime.datetime(2025, 9, 30, 9, 0, 0),
         'END_DATE': datetime.datetime(2025, 9, 30, 15, 0, 0),
     }
