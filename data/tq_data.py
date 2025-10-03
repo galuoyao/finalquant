@@ -6,7 +6,7 @@ import os
 import pandas as pd
 
 from data.base import DataHandler
-from events import MarketEvent
+from finalquant.core.events import MarketEvent
 
 
 class TqDataHandler(DataHandler):

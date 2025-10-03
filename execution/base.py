@@ -3,7 +3,7 @@
 """
 
 from abc import ABC, abstractmethod
-from finalquant.events import OrderEvent
+from finalquant.core.events import OrderEvent
 
 
 class ExecutionHandler(ABC):

@@ -25,8 +25,8 @@ pip install gm
 ### 基础使用
 
 ```python
-from finalquant.config import Config
-from finalquant.factory import BacktestFactory
+from finalquant.core.config import Config
+from finalquant.core.factory import BacktestFactory
 
 # 配置掘金API
 Config.set_gm_token('your_token_here')

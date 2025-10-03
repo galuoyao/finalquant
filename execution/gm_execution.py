@@ -5,7 +5,7 @@
 from typing import Optional
 from queue import Queue
 from .base import ExecutionHandler
-from finalquant.events import FillEvent, OrderEvent
+from finalquant.core.events import FillEvent, OrderEvent
 
 
 class GMExecutionHandler(ExecutionHandler):

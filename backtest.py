@@ -9,15 +9,19 @@ from typing import Optional, TYPE_CHECKING
 import pandas as pd
 
 if TYPE_CHECKING:
-    from portfolio.basic_portfolio import BasicPortfolio
-    from config import BacktestConfig
+    from finalquant.portfolio.basic_portfolio import BasicPortfolio
+    from finalquant.core.config import BacktestConfig
+
+import sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from data.tq_data import TqDataHandler
-from engine import EventEngine
+from core.engine import EventEngine
 from execution.simulated import SimulatedExecutionHandler
 from portfolio.basic_portfolio import BasicPortfolio
 from strategy.rule_based.breakout import BreakoutStrategy
-from config import BacktestConfig, load_config, create_quick_config
+from core.config import BacktestConfig, load_config, create_quick_config
 
 
 def main(config: Optional['BacktestConfig'] = None) -> \

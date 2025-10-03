@@ -11,7 +11,7 @@ class ComponentFactory:
     @staticmethod
     def create_data_handler(events, symbol_list, source=None, **kwargs):
         """创建数据处理器"""
-        from finalquant.config import Config
+        from finalquant.core.config import Config
         config = Config.get_data_handler_config(source)
         
         if not config:
@@ -25,7 +25,7 @@ class ComponentFactory:
     @staticmethod
     def create_execution_handler(events, handler=None, **kwargs):
         """创建执行处理器"""
-        from finalquant.config import Config
+        from finalquant.core.config import Config
         config = Config.get_execution_handler_config(handler)
         
         if not config:
@@ -39,7 +39,7 @@ class ComponentFactory:
     @staticmethod
     def create_visualizer(viz=None, **kwargs):
         """创建可视化器"""
-        from finalquant.config import Config
+        from finalquant.core.config import Config
         config = Config.get_visualization_config(viz)
         
         if not config:
@@ -64,10 +64,10 @@ class BacktestFactory:
     @staticmethod
     def create_backtest_engine(data_source=None, execution_handler=None, **kwargs):
         """创建回测引擎"""
-        from finalquant.backtest import BacktestEngine
+        from finalquant.core.engines import BacktestEngine
         
         # 创建事件引擎
-        from finalquant.engine import EventEngine
+        from finalquant.core.engine import EventEngine
         events = EventEngine()
         
         # 创建数据处理器
@@ -107,10 +107,10 @@ class LiveTradingFactory:
     @staticmethod
     def create_live_engine(data_source='gm', execution_handler='gm', **kwargs):
         """创建实盘交易引擎"""
-        from finalquant.main import LiveTradingEngine
+        from finalquant.core.engines import LiveTradingEngine
         
         # 创建事件引擎
-        from finalquant.engine import EventEngine
+        from finalquant.core.engine import EventEngine
         events = EventEngine()
         
         # 创建数据处理器

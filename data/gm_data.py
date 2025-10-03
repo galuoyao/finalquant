@@ -8,8 +8,8 @@ from queue import Queue
 from datetime import datetime, timedelta
 from gm.api import set_token, history, current
 
-from finalquant.data.base import DataHandler
-from finalquant.events import MarketEvent
+from .base import DataHandler
+from ..core.events import MarketEvent
 
 
 class GMDataHandler(DataHandler):
