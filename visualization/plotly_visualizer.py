@@ -5,6 +5,8 @@
 import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
+from typing import Any, Dict, List, Optional, Union
+from plotly.graph_objs._figure import Figure
 
 
 class PlotlyVisualizer:
@@ -12,15 +14,16 @@ class PlotlyVisualizer:
     Plotly可视化器，支持K线图、资金曲线等
     """
     
-    def __init__(self):
-        self.default_config = {
+    def __init__(self) -> None:
+        self.default_config: Dict[str, Any] = {
             'increasing_line_color': 'red',
             'decreasing_line_color': 'green',
             'volume_color': 'blue',
             'ma_colors': ['orange', 'purple', 'brown', 'pink'],
         }
 
-    def plot_kline(self, df, title="K线图", show_volume=True, ma_periods=None):
+    def plot_kline(self, df: pd.DataFrame, title: str = "K线图", 
+                   show_volume: bool = True, ma_periods: Optional[List[int]] = None) -> Figure:
         """
         绘制K线图
         
@@ -29,6 +32,9 @@ class PlotlyVisualizer:
             title: 图表标题
             show_volume: 是否显示成交量
             ma_periods: 均线周期列表
+            
+        Returns:
+            plotly图表对象
         """
         if df.empty:
             raise ValueError("数据为空")
@@ -107,13 +113,17 @@ class PlotlyVisualizer:
         
         return fig
 
-    def plot_equity_curve(self, equity_data, title="资金曲线"):
+    def plot_equity_curve(self, equity_data: Union[pd.DataFrame, Dict[str, Any]], 
+                          title: str = "资金曲线") -> Figure:
         """
         绘制资金曲线
         
         Args:
             equity_data: 资金数据（DataFrame或字典）
             title: 图表标题
+            
+        Returns:
+            plotly图表对象
         """
         if isinstance(equity_data, dict):
             df = pd.DataFrame([equity_data])
@@ -138,13 +148,17 @@ class PlotlyVisualizer:
         
         return fig
 
-    def plot_performance_metrics(self, performance_stats, title="绩效指标"):
+    def plot_performance_metrics(self, performance_stats: Dict[str, float], 
+                                 title: str = "绩效指标") -> Figure:
         """
         绘制绩效指标
         
         Args:
             performance_stats: 绩效统计字典
             title: 图表标题
+            
+        Returns:
+            plotly图表对象
         """
         metrics = list(performance_stats.keys())
         values = list(performance_stats.values())
@@ -154,14 +168,14 @@ class PlotlyVisualizer:
         
         return fig
 
-    def _calculate_ma(self, df, periods):
+    def _calculate_ma(self, df: pd.DataFrame, periods: List[int]) -> pd.DataFrame:
         """计算移动平均线"""
         df_copy = df.copy()
         for period in periods:
             df_copy[f'MA{period}'] = df_copy['close'].rolling(window=period).mean()
         return df_copy
 
-    def save_plot(self, fig, filename, format='html'):
+    def save_plot(self, fig: Figure, filename: str, format: str = 'html') -> None:
         """
         保存图表
         

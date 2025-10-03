@@ -3,6 +3,8 @@
 """
 
 from abc import ABC, abstractmethod
+from finalquant.events import OrderEvent
+
 
 class ExecutionHandler(ABC):
     """
@@ -10,8 +12,11 @@ class ExecutionHandler(ABC):
     """
 
     @abstractmethod
-    def execute_order(self, event):
+    def execute_order(self, event: OrderEvent) -> None:
         """
         接收一个 OrderEvent 并执行它
+        
+        Args:
+            event: 订单事件对象
         """
         raise NotImplementedError("Should implement execute_order()")

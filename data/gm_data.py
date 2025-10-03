@@ -3,11 +3,13 @@
 """
 
 import pandas as pd
-from gm.api import set_token, history, current
+from typing import Dict, List, Optional, Tuple
+from queue import Queue
 from datetime import datetime, timedelta
+from gm.api import set_token, history, current
 
-from data.base import DataHandler
-from events import MarketEvent
+from finalquant.data.base import DataHandler
+from finalquant.events import MarketEvent
 
 
 class GMDataHandler(DataHandler):
@@ -16,13 +18,14 @@ class GMDataHandler(DataHandler):
     """
     
     # 支持的时间频率映射
-    FREQUENCY_MAP = {
+    FREQUENCY_MAP: Dict[str, str] = {
         '1s': '1s', '5s': '5s', '15s': '15s', '30s': '30s',
         '60s': '60s', '1m': '60s', '5m': '300s', '15m': '900s',
         '30m': '1800s', '1h': '3600s', '1d': '1d', '1w': '1w', '1M': '1M'
     }
     
-    def __init__(self, events, symbol_list, token=None, realtime=False):
+    def __init__(self, events: Queue, symbol_list: List[str], 
+                 token: Optional[str] = None, realtime: bool = False) -> None:
         """
         初始化掘金数据处理器
         
@@ -39,8 +42,8 @@ class GMDataHandler(DataHandler):
         if token:
             set_token(token)
         
-        self.symbol_data = {}
-        self.latest_symbol_data = {s: [] for s in symbol_list}
+        self.symbol_data: Dict[str, pd.DataFrame] = {}
+        self.latest_symbol_data: Dict[str, List[Tuple]] = {s: [] for s in symbol_list}
         self.continue_backtest = True
         
         if not realtime:
@@ -48,7 +51,7 @@ class GMDataHandler(DataHandler):
         else:
             self._setup_realtime_data()
 
-    def _prepare_historical_data(self):
+    def _prepare_historical_data(self) -> None:
         """准备历史数据"""
         comb_index = None
         for s in self.symbol_list:
@@ -85,13 +88,13 @@ class GMDataHandler(DataHandler):
         
         self.symbol_data_iter = {s: self.symbol_data[s].iterrows() for s in self.symbol_list}
 
-    def _setup_realtime_data(self):
+    def _setup_realtime_data(self) -> None:
         """设置实时数据"""
         # 实时模式需要实现订阅逻辑
         # 这里简化处理，实际需要实现websocket订阅
         pass
 
-    def get_latest_bars(self, symbol, N=1):
+    def get_latest_bars(self, symbol: str, N: int = 1) -> List[Tuple]:
         """返回最新的N个bar"""
         try:
             bars_list = self.latest_symbol_data[symbol]
@@ -101,7 +104,7 @@ class GMDataHandler(DataHandler):
         else:
             return bars_list[-N:]
 
-    def get_latest_bar_value(self, symbol, val_type):
+    def get_latest_bar_value(self, symbol: str, val_type: str) -> Optional[float]:
         """获取最新bar的指定值"""
         val_map = {'open': 2, 'high': 3, 'low': 4, 'close': 5, 'volume': 6}
         latest_bar = self.get_latest_bars(symbol, 1)
@@ -109,7 +112,7 @@ class GMDataHandler(DataHandler):
             return latest_bar[0][val_map[val_type]]
         return None
 
-    def update_bars(self):
+    def update_bars(self) -> None:
         """更新bars（回测模式）"""
         if self.realtime:
             # 实时模式需要不同的处理逻辑
@@ -126,7 +129,7 @@ class GMDataHandler(DataHandler):
                     self.latest_symbol_data[s].append(bar)
                     self.events.put(MarketEvent(bar))
 
-    def get_current_price(self, symbol):
+    def get_current_price(self, symbol: str) -> Optional[float]:
         """获取当前价格（实时模式）"""
         if not self.realtime:
             return self.get_latest_bar_value(symbol, 'close')
